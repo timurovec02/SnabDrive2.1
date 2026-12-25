@@ -4602,3 +4602,16 @@ textarea {
         padding-top: 8px;
     }
 }
+
+/* Direct-редактирование: граница и фон остаются на самой ячейке,
+   внутри неё нет отдельного белого поля. */
+.registry-grid tbody td[data-direct-edit="true"] {
+    cursor: text;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.registry-grid tbody td[data-direct-edit="true"]:focus {
+    outline: 2px solid var(--accent, #1976d2);
+    outline-offset: -1px;
+}

@@ -131,6 +131,7 @@ dotnet publish -c Release -o C:\publish\snabdrive
 ## 10. Обновления (GitHub Desktop / git)
 Вариант А (проще): публикация на своей машине → копирование `publish` на сервер.
 Вариант Б: на сервере `git pull` (или GitHub Desktop) → `dotnet publish -c Release -o C:\inetpub\snabdrive` → перезапуск пула (`iisreset` или Recycle).
+Для плановых работ с сообщением пользователям используйте `app_offline.htm`: готовый шаблон и порядок действий — `web/maintenance/README.md`.
 После обновления, если менялась схема БД, — прогоните соответствующий SQL из `web/sql/`.
 
 ---

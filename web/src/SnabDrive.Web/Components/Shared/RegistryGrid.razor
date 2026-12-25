@@ -1,4 +1,5 @@
 @using System.Globalization
+@inject IJSRuntime JS
 
 <div class="grid-wrapper">
     <table class="registry-grid">
@@ -121,17 +122,29 @@
                             var editing = EditingCell is not null
                                           && EditingCell.Value.RecordId == row.Id
                                           && EditingCell.Value.ColumnKey == column.Key;
+                            var directEditing = editing && IsDirectText(column);
 
-                            <td class="@CellClass(row, column.Key, colorKey, lockedByOther, editing)"
+                            <td id="@DirectCellId(row.Id, column.Key)"
+                                class="@CellClass(row, column.Key, colorKey, lockedByOther, editing)"
                                 style="@CellStyle(row, column.Key, colorKey)"
                                 title="@CellTitle(cellLock)"
+                                contenteditable="@(directEditing ? "true" : "false")"
+                                data-direct-edit="@(directEditing ? "true" : null)"
                                 @onclick="() => OnCellSelected.InvokeAsync(new CellClickArgs(row.ColorOwnerId, column.Key, row))"
                                 @ondblclick="() => BeginEdit(row, column)"
                                 @ondblclick:stopPropagation="true"
+                                @oninput="e => OnDirectInput(e, row, column)"
+                                @onblur="() => OnDirectBlur(row, column)"
                                 @oncontextmenu="ev => OnCellContextMenu.InvokeAsync(new CellMenuArgs(new CellClickArgs(row.ColorOwnerId, column.Key, row), (int)ev.ClientX + 10, (int)ev.ClientY + 8))"
                                 @oncontextmenu:preventDefault="true"
                                 @oncontextmenu:stopPropagation="true">
-                                @if (editing)
+                                @if (directEditing)
+                                {
+                                    @* Текст редактируется непосредственно в <td>: без вложенного input/textarea.
+                                       JS читает innerText, а Blazor не перезаписывает текст при вводе. *@
+                                    @EditorRaw(row, column.Key)
+                                }
+                                else if (editing)
                                 {
                                     <div class="cell-editor" @onclick:stopPropagation="true" @ondblclick:stopPropagation="true">
                                         @if (column.Kind == ColumnKind.Bool)
@@ -173,12 +186,6 @@
                                             <input type="date" class="cell-input" value="@_editText"
                                                    @oninput="OnTextInput"
                                                    @onchange="CommitEdit" @onkeydown="OnEditorKeyDown" @onblur="() => OnEditorBlur(row, column)" />
-                                        }
-                                        else
-                                        {
-                                            <textarea class="cell-input cell-input--area" rows="2"
-                                                      @oninput="OnTextInput"
-                                                      @onchange="CommitEdit" @onkeydown="OnEditorKeyDown" @onblur="() => OnEditorBlur(row, column)">@_editText</textarea>
                                         }
                                     </div>
                                 }
@@ -319,6 +326,8 @@
     private bool _originalBool;
     private bool _hadLock;
     private (int RecordId, string ColumnKey)? _lastEditCell;
+    private (int RecordId, string ColumnKey)? _focusedDirectCell;
+    private int _directInputVersion;
     private Dictionary<string, CellEditLock> _lockIndex = new(StringComparer.Ordinal);
 
     protected override void OnParametersSet()
@@ -329,6 +338,8 @@
         {
             _lastEditCell = EditingCell;
             _hadLock = false;
+            _focusedDirectCell = null;
+            _directInputVersion++;
 
             if (EditingCell is not null)
             {
@@ -364,6 +375,52 @@
         }
     }
 
+    /// <summary>Ставит курсор в конец текста после того, как ячейка стала contenteditable.</summary>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (EditingCell is null || !IsDirectTextColumn(EditingCell.Value.ColumnKey))
+        {
+            _focusedDirectCell = null;
+            return;
+        }
+
+        if (_focusedDirectCell == EditingCell)
+        {
+            return;
+        }
+
+        _focusedDirectCell = EditingCell;
+        try
+        {
+            await JS.InvokeVoidAsync("SnabDriveDirectEdit.focus",
+                DirectCellId(EditingCell.Value.RecordId, EditingCell.Value.ColumnKey));
+        }
+        catch (JSException)
+        {
+            // Во время пререндера JS ещё недоступен; пользователь может кликнуть по ячейке.
+        }
+        catch (InvalidOperationException)
+        {
+            // То же для prerender: интерактивная отрисовка повторит фокус.
+        }
+    }
+
+    private static string DirectCellId(int recordId, string columnKey) =>
+        $"registry-cell-{recordId}-{columnKey}";
+
+    private bool IsDirectTextColumn(string columnKey) =>
+        Columns.FirstOrDefault(c => c.Key == columnKey) is { } column && IsDirectText(column);
+
+    private bool IsDirectText(RegistryColumn column) =>
+        OnCommitEdit.HasDelegate && !column.ReadOnly &&
+        column.Kind is ColumnKind.Text or ColumnKind.Link or ColumnKind.Money;
+
+    private bool IsDirectEditing(RegistryRowDto row, RegistryColumn column) =>
+        EditingCell is not null
+        && EditingCell.Value.RecordId == row.Id
+        && EditingCell.Value.ColumnKey == column.Key
+        && IsDirectText(column);
+
     private CellEditLock? LockFor(int recordId, string columnKey) =>
         _lockIndex.TryGetValue($"{recordId}|{columnKey}", out var lockInfo) ? lockInfo : null;
 
@@ -380,6 +437,14 @@
 
     private void BeginEdit(RegistryRowDto row, RegistryColumn column)
     {
+        // Повторный двойной клик внутри редактируемой ячейки не должен сбрасывать курсор.
+        if (EditingCell is not null
+            && EditingCell.Value.RecordId == row.Id
+            && EditingCell.Value.ColumnKey == column.Key)
+        {
+            return;
+        }
+
         // Служебные поля («этап завершил», «этап завершён») заполняются автоматически.
         if (column.ReadOnly) { return; }
 
@@ -426,6 +491,96 @@
     {
         _editText = e.Value?.ToString() ?? string.Empty;
         Activity();
+    }
+
+    /// <summary>contenteditable не передаёт текст в ChangeEventArgs.Value — читаем innerText через JS.</summary>
+    private async Task OnDirectInput(ChangeEventArgs args, RegistryRowDto row, RegistryColumn column)
+    {
+        if (!IsDirectEditing(row, column))
+        {
+            return;
+        }
+
+        var version = ++_directInputVersion;
+        Activity();
+
+        // Запасной вариант для браузера, который всё же передаёт value.
+        if (args.Value is string immediate)
+        {
+            _editText = immediate;
+        }
+
+        try
+        {
+            var text = await JS.InvokeAsync<string>("SnabDriveDirectEdit.read", DirectCellId(row.Id, column.Key));
+            if (text is not null && version == _directInputVersion && IsDirectEditing(row, column))
+            {
+                _editText = text;
+            }
+        }
+        catch (JSException)
+        {
+            // Если JS недоступен, останется значение из ChangeEventArgs или предыдущий ввод.
+        }
+        catch (InvalidOperationException)
+        {
+            // Пререндер не имеет JS-контекста; интерактивный input повторится.
+        }
+    }
+
+    /// <summary>Enter/уход из ячейки сохраняют текст; Escape отменяет правку через JS-fлаг.</summary>
+    private async Task OnDirectBlur(RegistryRowDto row, RegistryColumn column)
+    {
+        if (!IsDirectEditing(row, column))
+        {
+            return;
+        }
+
+        // Запоминаем ячейку до await: пользователь мог успеть двойным кликом перейти в другую.
+        var cell = EditingCell.Value;
+        var original = _originalText;
+        var id = DirectCellId(row.Id, column.Key);
+        _directInputVersion++;
+
+        var cancelled = false;
+        try
+        {
+            cancelled = await JS.InvokeAsync<bool>("SnabDriveDirectEdit.consumeCancel", id);
+        }
+        catch (JSException)
+        {
+        }
+        catch (InvalidOperationException)
+        {
+        }
+
+        if (cancelled)
+        {
+            await OnCancelEdit.InvokeAsync((cell.RecordId, cell.ColumnKey));
+            return;
+        }
+
+        string text;
+        try
+        {
+            text = await JS.InvokeAsync<string>("SnabDriveDirectEdit.read", id) ?? _editText;
+        }
+        catch (JSException)
+        {
+            text = _editText;
+        }
+        catch (InvalidOperationException)
+        {
+            text = _editText;
+        }
+
+        if (text == original)
+        {
+            await OnCancelEdit.InvokeAsync((cell.RecordId, cell.ColumnKey));
+            return;
+        }
+
+        await OnCommitEdit.InvokeAsync(new CellEditCommit(cell.RecordId, cell.ColumnKey, text));
     }
 
     private void Activity() => OnEditActivity.InvokeAsync();

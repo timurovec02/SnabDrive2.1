@@ -570,7 +570,13 @@
         finally
         {
             Locks.Release(commit.RecordId, commit.ColumnKey, _actor.UserId);
-            _editCell = null;
+            // Асинхронный blur старой ячейки не должен закрыть редактор новой ячейки.
+            if (_editCell is not null
+                && _editCell.Value.RecordId == commit.RecordId
+                && _editCell.Value.ColumnKey == commit.ColumnKey)
+            {
+                _editCell = null;
+            }
             _busy = false;
         }
     }
