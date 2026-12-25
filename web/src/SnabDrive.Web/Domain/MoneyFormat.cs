@@ -25,7 +25,17 @@ public static class MoneyFormat
     /// <summary>Тот же шаблон без прочерка: 2 545 178.02.</summary>
     public static string MoneyPlain(decimal value) => value.ToString("#,##0.00", Nfi);
 
-    /// <summary>Понимает «2 545 178.02», «2545178,02» и «2545178.02».</summary>
+    /// <summary>
+    /// Текст для редактирования: целая сумма без обязательного «.00» (1000),
+    /// сумма с копейками сохраняет два знака (1000.50). В таблице по-прежнему MoneyPlain.
+    /// </summary>
+    public static string EditorText(decimal value)
+    {
+        var text = value.ToString("0.00", Nfi);
+        return text.EndsWith(".00") ? text[..^3] : text;
+    }
+
+    /// <summary>Понимает целые суммы и значения «2 545 178.02», «2545178,02», «2545178.02».</summary>
     public static bool TryParse(string? text, out decimal value)
     {
         value = 0m;

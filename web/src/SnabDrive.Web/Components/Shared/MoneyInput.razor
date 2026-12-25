@@ -1,11 +1,12 @@
 @using SnabDrive.Web.Domain
 
 <input type="text" inputmode="decimal" class="@CssClass" style="@Style" value="@_text"
+       title="Можно ввести целое число или сумму с копейками"
        placeholder="@Placeholder"
        @onchange="OnChangeAsync" @onfocus="OnFocus" @onblur="OnBlur" />
 
 @code {
-    /// <summary>Сумма: в поле показывается как 000 000 000.00, хранится числом.</summary>
+    /// <summary>Сумма хранится числом; вне фокуса показывается как 000 000 000.00.</summary>
     [Parameter] public decimal Value { get; set; }
 
     [Parameter] public EventCallback<decimal> ValueChanged { get; set; }
@@ -30,9 +31,19 @@
         }
     }
 
-    private void OnFocus() => _focused = true;
+    private void OnFocus()
+    {
+        _focused = true;
+        // В редакторе целую сумму не нужно дописывать .00: 1000 вместо 1 000.00.
+        _text = MoneyFormat.EditorText(Value);
+    }
 
-    private void OnBlur() => _focused = false;
+    private void OnBlur()
+    {
+        _focused = false;
+        // После ухода из поля снова показываем единый формат таблицы.
+        _text = MoneyFormat.MoneyPlain(Value);
+    }
 
     private async Task OnChangeAsync(ChangeEventArgs e)
     {
@@ -44,7 +55,7 @@
             return;
         }
 
-        _text = MoneyFormat.MoneyPlain(parsed);
+        _text = MoneyFormat.EditorText(parsed);
         await ValueChanged.InvokeAsync(parsed);
         await OnSaved.InvokeAsync();
     }

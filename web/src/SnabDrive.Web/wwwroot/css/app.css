@@ -4615,3 +4615,28 @@ textarea {
     outline: 2px solid var(--accent, #1976d2);
     outline-offset: -1px;
 }
+
+/* Активная правка заметна даже на цветной ячейке:
+   толстая синяя рамка и тёплый оверлей, сохранённый цвет записи не меняется. */
+.registry-grid tbody td.cell-editing,
+.registry-grid tbody td[data-direct-edit="true"]:focus {
+    outline: 3px solid #0b5ed7;
+    outline-offset: -2px;
+    box-shadow: inset 0 0 0 2px #ffbf47;
+    background-image: linear-gradient(rgba(255, 213, 79, .42), rgba(255, 213, 79, .42));
+}
+
+/* У обычных контролов внутри ячейки тоже видна активная правка. */
+.registry-grid tbody td.cell-editing .cell-input {
+    border: 2px solid #0b5ed7;
+    background: #fff9db;
+    box-shadow: 0 0 0 2px rgba(11, 94, 215, .18);
+}
+
+/* То же заметное фокус-состояние для денежных и текстовых полей «Задач». */
+.wf-input:focus,
+.wf-area:focus {
+    border-color: #0b5ed7;
+    background: #fffdf2;
+    box-shadow: 0 0 0 3px rgba(11, 94, 215, .22);
+}

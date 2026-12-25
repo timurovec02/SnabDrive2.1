@@ -710,9 +710,9 @@ public sealed class RegistryService : IRegistryService
             return true;
         }
 
-        var normalized = raw.Replace("\u00A0", "").Replace("\u202F", "").Replace(" ", "").Replace(",", ".");
-        return decimal.TryParse(normalized, NumberStyles.Any, CultureInfo.InvariantCulture, out value)
-               && Math.Abs(value) <= MaxMoney;
+        // Единый разбор с денежными полями «Задач»: целое число тоже допустимо,
+        // дробная часть (.00 или ,00) необязательна.
+        return MoneyFormat.TryParse(raw, out value) && Math.Abs(value) <= MaxMoney;
     }
 
     private static DateTime? ParseDate(string raw) =>
