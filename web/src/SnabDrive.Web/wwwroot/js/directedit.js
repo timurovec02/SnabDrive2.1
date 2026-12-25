@@ -88,7 +88,9 @@
             return;
         }
 
-        if (!document.execCommand('insertText', false, text)) {
+        var inserted = typeof document.execCommand === 'function'
+            && document.execCommand('insertText', false, text);
+        if (!inserted) {
             var selection = window.getSelection();
             if (selection && selection.rangeCount > 0) {
                 var range = selection.getRangeAt(0);

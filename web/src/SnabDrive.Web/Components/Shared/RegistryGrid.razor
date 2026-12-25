@@ -539,6 +539,7 @@
         // Запоминаем ячейку до await: пользователь мог успеть двойным кликом перейти в другую.
         var cell = EditingCell.Value;
         var original = _originalText;
+        var lastText = _editText;
         var id = DirectCellId(row.Id, column.Key);
         _directInputVersion++;
 
@@ -563,15 +564,15 @@
         string text;
         try
         {
-            text = await JS.InvokeAsync<string>("SnabDriveDirectEdit.read", id) ?? _editText;
+            text = await JS.InvokeAsync<string>("SnabDriveDirectEdit.read", id) ?? lastText;
         }
         catch (JSException)
         {
-            text = _editText;
+            text = lastText;
         }
         catch (InvalidOperationException)
         {
-            text = _editText;
+            text = lastText;
         }
 
         if (text == original)
