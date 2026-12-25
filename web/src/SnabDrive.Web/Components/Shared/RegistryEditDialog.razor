@@ -101,19 +101,19 @@
 
                 <div class="form-field">
                     <label>НМЦК</label>
-                    <InputNumber @bind-Value="Model.NMCK" class="input" disabled="@ReadOnly("NMCK")" />
+                    <InputNumber @bind-Value="Model.NMCK" class="input money-column" disabled="@ReadOnly("NMCK")" />
                     <ValidationMessage For="() => Model.NMCK" />
                 </div>
 
                 <div class="form-field">
                     <label>Наша минимальная сумма</label>
-                    <InputNumber @bind-Value="Model.MinPrice" class="input" disabled="@ReadOnly("MinPrice")" />
+                    <InputNumber @bind-Value="Model.MinPrice" class="input money-column" disabled="@ReadOnly("MinPrice")" />
                     <ValidationMessage For="() => Model.MinPrice" />
                 </div>
 
                 <div class="form-field">
                     <label>Итоговая сумма</label>
-                    <InputNumber @bind-Value="Model.ResultPrice" class="input" disabled="@ReadOnly("ResultPrice")" />
+                    <InputNumber @bind-Value="Model.ResultPrice" class="input money-column" disabled="@ReadOnly("ResultPrice")" />
                     <ValidationMessage For="() => Model.ResultPrice" />
                 </div>
 

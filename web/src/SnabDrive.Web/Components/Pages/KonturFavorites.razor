@@ -76,7 +76,7 @@
                                     <span class="registry-grid__sort">@Arrow("Customer")</span>
                                 }
                             </th>
-                            <th class='@HeadClass("NMCK")' title="Сортировать по «НМЦК»" @onclick='() => SortBy("NMCK")'>
+                            <th class='@HeadClass("NMCK") money-column' title="Сортировать по «НМЦК»" @onclick='() => SortBy("NMCK")'>
                                 <span class="registry-grid__head-text">НМЦК</span>
                                 @if (_sortKey == "NMCK")
                                 {
@@ -118,7 +118,7 @@
                                     <span class="registry-grid__sort">@Arrow("Winner")</span>
                                 }
                             </th>
-                            <th class='@HeadClass("ResultPrice")' title="Сортировать по «Итог»" @onclick='() => SortBy("ResultPrice")'>
+                            <th class='@HeadClass("ResultPrice") money-column' title="Сортировать по «Итог»" @onclick='() => SortBy("ResultPrice")'>
                                 <span class="registry-grid__head-text">Итог</span>
                                 @if (_sortKey == "ResultPrice")
                                 {

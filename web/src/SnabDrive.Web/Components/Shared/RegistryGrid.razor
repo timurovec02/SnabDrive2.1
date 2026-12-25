@@ -676,8 +676,22 @@
     private string GetFilter(string key) =>
         Filters.TryGetValue(key, out var value) ? value : string.Empty;
 
-    private string HeaderClass(string key) =>
-        string.Equals(SortKey, key, StringComparison.OrdinalIgnoreCase) ? "is-sorted" : string.Empty;
+    private string HeaderClass(string key)
+    {
+        var classes = new List<string>();
+        if (string.Equals(SortKey, key, StringComparison.OrdinalIgnoreCase))
+        {
+            classes.Add("is-sorted");
+        }
+        if (IsMoneyColumn(key))
+        {
+            classes.Add("money-column");
+        }
+        return string.Join(' ', classes);
+    }
+
+    private static bool IsMoneyColumn(string key) =>
+        key is "NMCK" or "MinPrice" or "ResultPrice";
 
     private string RowClass(RegistryRowDto row)
     {
@@ -704,6 +718,11 @@
     private string CellClass(RegistryRowDto row, string columnKey, string colorKey, bool lockedByOther, bool editing)
     {
         var classes = new List<string> { "registry-grid__cell" };
+
+        if (IsMoneyColumn(columnKey))
+        {
+            classes.Add("money-column");
+        }
 
         if (SelectedCellKey == colorKey)
         {

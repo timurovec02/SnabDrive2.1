@@ -4616,6 +4616,40 @@ textarea {
     outline-offset: -1px;
 }
 
+/* Горизонтальная зебра по строкам. Оверлей оставляет видимыми
+   цвета ячеек, зелёные суммы и подсветку выделенной строки. */
+.registry-grid tbody tr:nth-child(odd) > td:not(.cell-locked):not(.cell-editing),
+.data-table tbody tr:nth-child(odd) > td:not(.cell-locked):not(.cell-editing) {
+    background-image: linear-gradient(rgba(255, 255, 255, .18), rgba(255, 255, 255, .18));
+}
+
+.registry-grid tbody tr:nth-child(even) > td:not(.cell-locked):not(.cell-editing),
+.data-table tbody tr:nth-child(even) > td:not(.cell-locked):not(.cell-editing) {
+    background-image: linear-gradient(rgba(148, 163, 184, .28), rgba(148, 163, 184, .28));
+}
+
+/* Сетка чуть контрастнее, чтобы границы колонок и строк было легче видеть. */
+.registry-grid thead th,
+.registry-grid tbody td {
+    border-right-color: #cbd5e1;
+    border-bottom-color: #cbd5e1;
+}
+
+.data-table th,
+.data-table td {
+    border-bottom-color: #cbd5e1;
+}
+
+/* Все денежные колонки и денежные поля — жирным шрифтом. */
+.money-column,
+.money-cell,
+.td-money,
+.wf-field--money,
+.wf-field--money .wf-input,
+.wf-field--money .wf-readonly {
+    font-weight: 700;
+}
+
 /* Активная правка заметна даже на цветной ячейке:
    толстая синяя рамка и тёплый оверлей, сохранённый цвет записи не меняется. */
 .registry-grid tbody td.cell-editing,

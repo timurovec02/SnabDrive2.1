@@ -97,7 +97,7 @@ else
 
     <h2 class="section-title" style="margin:22px 0 10px">По месяцам (дата торгов)</h2>
     <table class="data-table">
-        <thead><tr><th>Месяц</th><th>Кол-во</th><th>Сумма НМЦК</th></tr></thead>
+        <thead><tr><th>Месяц</th><th>Кол-во</th><th class="money-column">Сумма НМЦК</th></tr></thead>
         <tbody>
             @if (!_byMonth.Any())
             {
@@ -105,14 +105,14 @@ else
             }
             @foreach (var m in _byMonth)
             {
-                <tr><td>@m.Key</td><td>@m.Count</td><td>@m.Sum.ToString("N0")</td></tr>
+                <tr><td>@m.Key</td><td>@m.Count</td><td class="money-column">@m.Sum.ToString("N0")</td></tr>
             }
         </tbody>
     </table>
 
     <h2 class="section-title" style="margin:22px 0 10px">Топ заказчиков</h2>
     <table class="data-table">
-        <thead><tr><th>Заказчик</th><th>Кол-во</th><th>Сумма НМЦК</th></tr></thead>
+        <thead><tr><th>Заказчик</th><th>Кол-во</th><th class="money-column">Сумма НМЦК</th></tr></thead>
         <tbody>
             @if (!_topCustomers.Any())
             {
@@ -120,7 +120,7 @@ else
             }
             @foreach (var c in _topCustomers)
             {
-                <tr><td>@c.Name</td><td>@c.Count</td><td>@c.Sum.ToString("N0")</td></tr>
+                <tr><td>@c.Name</td><td>@c.Count</td><td class="money-column">@c.Sum.ToString("N0")</td></tr>
             }
         </tbody>
     </table>
