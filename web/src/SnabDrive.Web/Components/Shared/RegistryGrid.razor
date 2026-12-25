@@ -531,7 +531,7 @@
     /// <summary>Enter/уход из ячейки сохраняют текст; Escape отменяет правку через JS-fлаг.</summary>
     private async Task OnDirectBlur(RegistryRowDto row, RegistryColumn column)
     {
-        if (!IsDirectEditing(row, column))
+        if (EditingCell is null || !IsDirectEditing(row, column))
         {
             return;
         }
