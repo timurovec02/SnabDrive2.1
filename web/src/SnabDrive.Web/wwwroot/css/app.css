@@ -4674,3 +4674,481 @@ textarea {
     background: #fffdf2;
     box-shadow: 0 0 0 3px rgba(11, 94, 215, .22);
 }
+
+/* ==========================================================================
+   Компактная оболочка для планшетов и телефонов.
+   На широком экране шапка остаётся прежней. На узком экране второстепенные
+   действия переезжают в панель, поэтому шапка не переносится на несколько строк
+   и не отнимает место у реестра. Все разделы и действия остаются доступны.
+   ========================================================================== */
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.app-header__desktop-actions {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.app-header__desktop-actions .user-name {
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.app-header__mobile-nav-toggle,
+.app-header__mobile-actions-toggle {
+    display: none;
+}
+
+/* Панель создаётся только по нажатию кнопки. За пределами компактного
+   брейкпоинта она не показывается даже после изменения размера окна. */
+.mobile-nav-backdrop,
+.mobile-nav-panel {
+    display: none;
+}
+
+@media (max-width: 1100px) {
+    .app-header {
+        height: 56px;
+        min-height: 56px;
+        flex-wrap: nowrap;
+        gap: 8px;
+        padding: 6px 12px;
+    }
+
+    .app-header__desktop-nav-toggle,
+    .app-header__desktop-actions {
+        display: none;
+    }
+
+    .app-header__mobile-nav-toggle,
+    .app-header__mobile-actions-toggle {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 6px 10px;
+        white-space: nowrap;
+    }
+
+    .app-header__mobile-actions-toggle {
+        max-width: 190px;
+    }
+
+    .app-header__mobile-actions-label {
+        max-width: 120px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .app-header__brand {
+        flex: 0 1 auto;
+        min-width: 0;
+        gap: 8px;
+    }
+
+    .app-header__brand > div {
+        min-width: 0;
+    }
+
+    .app-header__brand .app-title {
+        font-size: 16px;
+        white-space: nowrap;
+    }
+
+    .app-header__brand .app-subtitle {
+        display: none;
+    }
+
+    .app-header__spacer {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    /* Навигация не занимает постоянную полосу: она открывается по кнопке. */
+    .app-body {
+        flex-direction: row;
+    }
+
+    .app-body > .nav {
+        display: none;
+    }
+
+    .app-main {
+        width: 100%;
+    }
+
+    .mobile-nav-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        padding: 0;
+        border: 0;
+        background: rgba(15, 23, 42, .48);
+        cursor: pointer;
+    }
+
+    .mobile-nav-panel {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        z-index: 2001;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: min(360px, 88vw);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        background: var(--surface);
+        box-shadow: 12px 0 36px rgba(15, 23, 42, .22);
+    }
+
+    .mobile-nav-panel__header {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 16px;
+        background: #111827;
+        color: #f9fafb;
+    }
+
+    .mobile-nav-panel__title {
+        font-size: 17px;
+        font-weight: 700;
+    }
+
+    .mobile-nav-panel__user {
+        max-width: 240px;
+        margin-top: 3px;
+        overflow: hidden;
+        color: #cbd5e1;
+        font-size: 12px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .mobile-nav-panel__close {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 1px solid rgba(255, 255, 255, .18);
+        border-radius: 8px;
+        background: transparent;
+        color: #f9fafb;
+        cursor: pointer;
+    }
+
+    .mobile-nav-panel__close:hover {
+        background: rgba(255, 255, 255, .1);
+    }
+
+    /* NavMenu остаётся тем же компонентом с теми же правами и ссылками. */
+    .mobile-nav-panel > .nav {
+        display: flex;
+        flex: 0 0 auto;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        width: auto;
+        gap: 2px;
+        padding: 10px 12px;
+        overflow: visible;
+        border: 0;
+        border-bottom: 1px solid var(--border);
+        box-shadow: none;
+        scrollbar-width: none;
+    }
+
+    .mobile-nav-panel > .nav::-webkit-scrollbar {
+        display: none;
+    }
+
+    .mobile-nav-panel > .nav .nav__item {
+        flex: 0 0 auto;
+        min-height: 44px;
+        padding: 10px 12px;
+        white-space: normal;
+    }
+
+    .app-shell.nav-collapsed .mobile-nav-panel > .nav .nav__label,
+    .mobile-nav-panel > .nav .nav__item span:not(.nav__icon) {
+        display: inline;
+    }
+
+    .mobile-nav-panel > .nav .nav__divider {
+        width: auto;
+        height: 1px;
+        flex: 0 0 auto;
+        margin: 8px 4px;
+    }
+
+    .mobile-nav-panel__section-title {
+        padding: 14px 16px 6px;
+        color: var(--text-muted);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: .7px;
+        text-transform: uppercase;
+    }
+
+    .mobile-nav-panel__actions {
+        padding: 0 12px 20px;
+    }
+
+    .mobile-nav-panel__actions .header-actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .mobile-nav-panel__actions .table-text-sizer {
+        align-self: flex-start;
+        border-color: var(--border);
+        background: var(--surface-3);
+    }
+
+    .mobile-nav-panel__actions .table-text-sizer__btn,
+    .mobile-nav-panel__actions .table-text-sizer__value {
+        color: var(--text);
+    }
+
+    .mobile-nav-panel__actions .table-text-sizer__btn:hover {
+        background: var(--surface-3);
+        color: var(--primary-dark);
+    }
+
+    .mobile-nav-panel__actions .presence {
+        width: 100%;
+    }
+
+    .mobile-nav-panel__actions .presence__toggle {
+        min-height: 44px;
+        border-color: var(--border);
+        color: var(--text);
+    }
+
+    .mobile-nav-panel__actions .presence__panel {
+        position: fixed;
+        top: auto;
+        right: 12px;
+        bottom: 12px;
+        left: 12px;
+        z-index: 2002;
+        width: auto;
+        max-height: 50vh;
+        overflow: auto;
+    }
+
+    .mobile-nav-panel__actions .app-header__user {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .mobile-nav-panel__actions .user-name {
+        max-width: 100%;
+        color: var(--text);
+    }
+
+    .mobile-nav-panel__actions .btn,
+    .mobile-nav-panel__actions .logout-form,
+    .mobile-nav-panel__actions .logout-form .btn {
+        width: 100%;
+    }
+
+    .mobile-nav-panel__actions .btn,
+    .mobile-nav-panel__actions .logout-form .btn {
+        min-height: 44px;
+        justify-content: center;
+        border-color: var(--border);
+        background: var(--surface);
+        color: var(--text);
+    }
+
+    .mobile-nav-panel__actions .btn:hover:not(:disabled),
+    .mobile-nav-panel__actions .logout-form .btn:hover {
+        background: var(--surface-3);
+        color: var(--text);
+    }
+}
+
+/* На телефоне убираем лишние вертикальные отступы вокруг заголовка страницы,
+   чтобы таблица и её первые строки были видны сразу после входа. */
+@media (max-width: 640px) {
+    .app-header {
+        height: 56px;
+        min-height: 56px;
+        flex-wrap: nowrap;
+        gap: 8px;
+        padding: 6px 10px;
+    }
+
+    .app-header__mobile-actions-label {
+        display: none;
+    }
+
+    .app-header__brand .app-title {
+        font-size: 15px;
+    }
+
+    .app-main {
+        padding: 8px;
+    }
+
+    .page {
+        gap: 8px;
+    }
+
+    .page__header,
+    .page-hero {
+        gap: 8px;
+        padding: 10px 12px;
+        margin-bottom: 8px;
+    }
+
+    .page__header--slim {
+        gap: 6px;
+        padding: 6px 8px;
+        margin-bottom: 6px;
+    }
+
+    .page__header--slim .page__heading {
+        gap: 0 8px;
+    }
+
+    .page__header--slim h1 {
+        font-size: 16px;
+    }
+
+    .page__header--slim .page__hint {
+        font-size: 11px;
+        line-height: 1.25;
+    }
+
+    .page__header--slim .toolbar--compact {
+        flex-wrap: nowrap;
+        width: 100%;
+        gap: 5px;
+        padding-bottom: 4px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: thin;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Действия не превращаются в высокую стопку кнопок: все они доступны
+       в одной горизонтальной ленте, а таблица остаётся выше сгиба экрана. */
+    .page__header--slim .toolbar--compact > * {
+        flex: 0 0 auto;
+    }
+
+    .page__header--slim .toolbar--compact .search {
+        flex: 0 0 180px;
+    }
+
+    .page__header--slim .toolbar--compact .search .input {
+        width: 180px;
+    }
+
+    .page__header--slim .search {
+        flex: 1 1 160px;
+        min-width: 0;
+    }
+
+    .page__header--slim .search .input {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .page__header--slim .toolbar--compact .btn,
+    .page__header--slim .toolbar--compact .input {
+        min-height: 36px;
+        padding: 5px 8px;
+        font-size: 12px;
+    }
+
+    .page__section {
+        border-radius: 8px;
+    }
+
+    .page--fill > .page__section > .grid-wrapper,
+    .page--fill > .page__section > .table-wrap {
+        min-height: 120px;
+    }
+
+    .grid-wrapper,
+    .table-wrap {
+        min-height: 160px;
+        max-height: calc(100vh - 190px);
+        max-height: calc(100dvh - 190px);
+    }
+
+    .pager {
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .pager .btn {
+        min-width: 36px;
+        min-height: 36px;
+        padding: 4px 8px;
+    }
+}
+
+@media (max-width: 420px) {
+    .app-header {
+        gap: 6px;
+        padding: 6px 8px;
+    }
+
+    .app-header__mobile-menu-label,
+    .app-header__mobile-actions-label {
+        display: none;
+    }
+
+    .app-header__mobile-nav-toggle,
+    .app-header__mobile-actions-toggle {
+        width: 44px;
+        padding: 6px;
+    }
+
+    .app-header__brand {
+        gap: 6px;
+    }
+
+    .app-header__brand .app-logo {
+        width: 30px;
+        height: 30px;
+    }
+
+    .app-header__brand .app-title {
+        font-size: 14px;
+    }
+
+    .app-main {
+        padding: 6px;
+    }
+
+    .page__header,
+    .page-hero {
+        padding: 8px 10px;
+    }
+
+    .page__header--slim {
+        padding: 6px;
+    }
+}

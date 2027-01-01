@@ -1,0 +1,27 @@
+<div class="header-actions">
+    <TableTextSizer />
+
+    <PresenceWidget />
+
+    <TechSupport />
+
+    <div class="app-header__user">
+        <span class="user-name" title="@Email">@DisplayName</span>
+        @if (IsAdmin)
+        {
+            <span class="badge badge--admin">Админ</span>
+        }
+        <a class="btn btn--ghost" href="change-password" title="Сменить пароль">Сменить пароль</a>
+    </div>
+
+    <form method="post" action="/account/logout" class="logout-form">
+        <AntiforgeryToken />
+        <button type="submit" class="btn btn--ghost" title="Выйти из системы">Выйти</button>
+    </form>
+</div>
+
+@code {
+    [Parameter] public string DisplayName { get; set; } = string.Empty;
+    [Parameter] public string Email { get; set; } = string.Empty;
+    [Parameter] public bool IsAdmin { get; set; }
+}

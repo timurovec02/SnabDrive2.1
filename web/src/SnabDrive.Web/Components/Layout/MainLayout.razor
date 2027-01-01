@@ -9,7 +9,7 @@
 @inject NavigationManager Navigation
 @inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
 
-<div class="app-shell @(_navCollapsed ? "nav-collapsed" : "")">
+<div class="app-shell @(_navCollapsed ? "nav-collapsed" : "") @(_mobilePanelOpen ? "mobile-panel-open" : "")">
     @if (_exportRunning)
     {
         <div class="export-lock" style="position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:3000;display:flex;align-items:center;justify-content:center">
@@ -21,7 +21,12 @@
         </div>
     }
     <header class="app-header">
-        <button class="btn btn--ghost nav-toggle" @onclick="ToggleNav" title="@(_navCollapsed ? "Развернуть меню" : "Свернуть меню")"><Icon Name="@(_navCollapsed ? "chevronRight" : "chevronLeft")" /></button>
+        <button class="btn btn--ghost nav-toggle app-header__desktop-nav-toggle" @onclick="ToggleNav" title="@(_navCollapsed ? "Развернуть меню" : "Свернуть меню")"><Icon Name="@(_navCollapsed ? "chevronRight" : "chevronLeft")" /></button>
+        <button type="button" class="btn btn--ghost app-header__mobile-nav-toggle" @onclick="ToggleMobilePanel"
+                aria-label="Открыть меню" aria-expanded="@_mobilePanelOpen" title="Открыть меню">
+            <Icon Name="menu" />
+            <span class="app-header__mobile-menu-label">Меню</span>
+        </button>
         <div class="app-header__brand">
             <img class="app-logo" src="favicon.png?v=4" alt="" width="32" height="32" />
             <div>
@@ -32,26 +37,39 @@
 
         <div class="app-header__spacer"></div>
 
-        <TableTextSizer />
-
-        <PresenceWidget />
-
-        <TechSupport />
-
-        <div class="app-header__user">
-            <span class="user-name" title="@_email">@_displayName</span>
-            @if (_isAdmin)
-            {
-                <span class="badge badge--admin">Админ</span>
-            }
-            <a class="btn btn--ghost" href="change-password" title="Сменить пароль">Сменить пароль</a>
+        <div class="app-header__desktop-actions">
+            <HeaderActions DisplayName="@_displayName" Email="@_email" IsAdmin="@_isAdmin" />
         </div>
 
-        <form method="post" action="/account/logout" class="logout-form">
-            <AntiforgeryToken />
-            <button type="submit" class="btn btn--ghost" title="Выйти из системы">Выйти</button>
-        </form>
+        <button type="button" class="btn btn--ghost app-header__mobile-actions-toggle" @onclick="ToggleMobilePanel"
+                aria-label="Меню и действия пользователя" aria-expanded="@_mobilePanelOpen" title="Меню и действия пользователя">
+            <Icon Name="settings" />
+            <span class="app-header__mobile-actions-label">@_displayName</span>
+        </button>
     </header>
+
+    @if (_mobilePanelOpen)
+    {
+        <button type="button" class="mobile-nav-backdrop" aria-label="Закрыть меню" @onclick="CloseMobilePanel"></button>
+        <aside class="mobile-nav-panel" aria-label="Меню и действия пользователя">
+            <div class="mobile-nav-panel__header">
+                <div>
+                    <div class="mobile-nav-panel__title">Снабдрайв</div>
+                    <div class="mobile-nav-panel__user">@_displayName</div>
+                </div>
+                <button type="button" class="mobile-nav-panel__close" @onclick="CloseMobilePanel" aria-label="Закрыть меню" title="Закрыть">
+                    <Icon Name="close" />
+                </button>
+            </div>
+
+            <NavMenu Collapsed="false" Features="_features" />
+
+            <div class="mobile-nav-panel__section-title">Настройки и аккаунт</div>
+            <div class="mobile-nav-panel__actions">
+                <HeaderActions DisplayName="@_displayName" Email="@_email" IsAdmin="@_isAdmin" />
+            </div>
+        </aside>
+    }
 
     <div class="app-body">
         <NavMenu Collapsed="_navCollapsed" Features="_features" />
@@ -83,6 +101,7 @@
     private string _email = string.Empty;
     private bool _isAdmin;
     private bool _navCollapsed;
+    private bool _mobilePanelOpen;
     private bool _konturEnabled;
     private bool _schedulerEnabled;
     private bool _isDirector;
@@ -139,11 +158,16 @@
 
     private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
     {
+        CloseMobilePanel();
         RefreshRouteGate();
         _ = InvokeAsync(StateHasChanged);
     }
 
     private void ToggleNav() => _navCollapsed = !_navCollapsed;
+
+    private void ToggleMobilePanel() => _mobilePanelOpen = !_mobilePanelOpen;
+
+    private void CloseMobilePanel() => _mobilePanelOpen = false;
 
     protected override async Task OnParametersSetAsync()
     {
